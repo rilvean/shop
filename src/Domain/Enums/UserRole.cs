@@ -3,7 +3,6 @@
 public enum UserRole
 {
 	Admin,
-	Accountant,
 	Storekeeper,
 	Seller
 }
