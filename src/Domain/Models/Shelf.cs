@@ -1,23 +1,15 @@
 ﻿using Domain.Exceptions;
+using Domain.ValueObjects;
 
 namespace Domain.Models;
 
 public class Shelf
 {
-	private int _address;
 	private decimal _quantity;
 
 	public Guid Id { get; private set; } = Guid.NewGuid();
 
-	public int Address
-	{
-		get => _address;
-		private set
-		{
-			if (value < 0) throw new ArgumentOutOfRangeException(nameof(Address));
-			_address = value;
-		}
-	}
+	public Address Address { get; private set; } = null!;
 
 	public decimal Quantity
 	{
@@ -34,13 +26,13 @@ public class Shelf
 
 	private Shelf() { }
 
-	public Shelf(int address, Guid productId)
+	public Shelf(Address address, Guid productId)
 	{
 		Address = address;
 		ProductId = productId;
 	}
 
-	public Shelf(int address, Guid productId, decimal quantity)
+	public Shelf(Address address, Guid productId, decimal quantity)
 		: this(address, productId)
 	{
 		Quantity = quantity;
@@ -59,7 +51,7 @@ public class Shelf
 		ProductId = newProductId;
 	}
 
-	public void ChangeAddress(int newAddress)
+	public void ChangeAddress(Address newAddress)
 	{
 		Address = newAddress;
 	}
