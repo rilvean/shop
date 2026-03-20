@@ -90,19 +90,41 @@ public class DocumentService(IUnitOfWork unitOfWork)
 
 		if (!shelves.Any()) throw new NotFoundException(nameof(Shelf));
 
+		var remaining = item.Quantity;
+
 		if (document.Type == DocumentType.Sale)
 		{
-			var shelf = shelves.First();
-			shelf.ChangeQuantity(shelf.Quantity + item.Quantity);
+			var shelfCount = shelves.Count;
+			var baseQty = Math.Floor(remaining / shelfCount * 1000) / 1000m;
+			var remainder = remaining - baseQty * shelfCount;
+
+			for (int i = 0; i < shelfCount; i++)
+			{
+				if (i == shelfCount - 1)
+					baseQty += remainder;
+
+				shelves[i].ChangeQuantity(shelves[i].Quantity + baseQty);
+			}
 		}
 		else if (document.Type == DocumentType.Delivery)
 		{
-			var shelf = shelves.First();
+			foreach (var shelf in shelves)
+			{
+				if (shelf.Quantity >= remaining)
+				{
+					shelf.ChangeQuantity(shelf.Quantity - remaining);
+					remaining = 0;
+					break;
+				}
+				else
+				{
+					remaining -= shelf.Quantity;
+					shelf.ChangeQuantity(0);
+				}
+			}
 
-			if (shelf.Quantity < item.Quantity)
-				throw new ArgumentOutOfRangeException(nameof(item.Quantity));
-
-			shelf.ChangeQuantity(shelf.Quantity - item.Quantity);
+			if (remaining > 0)
+				throw new ArgumentOutOfRangeException(nameof(item.Quantity), "Not enough stock to remove");
 		}
 
 		document.RemoveItem(product);
@@ -124,18 +146,41 @@ public class DocumentService(IUnitOfWork unitOfWork)
 
 			if (!shelves.Any()) throw new NotFoundException(nameof(Shelf));
 
-			var shelf = shelves.First();
+			var remaining = item.Quantity;
 
 			if (document.Type == DocumentType.Sale)
 			{
-				shelf.ChangeQuantity(shelf.Quantity + item.Quantity);
+				var shelfCount = shelves.Count;
+				var baseQty = Math.Floor(remaining / shelfCount * 1000) / 1000m;
+				var remainder = remaining - baseQty * shelfCount;
+
+				for (int i = 0; i < shelfCount; i++)
+				{
+					if (i == shelfCount - 1)
+						baseQty += remainder;
+
+					shelves[i].ChangeQuantity(shelves[i].Quantity + baseQty);
+				}
 			}
 			else if (document.Type == DocumentType.Delivery)
 			{
-				if (shelf.Quantity < item.Quantity)
-					throw new ArgumentOutOfRangeException(nameof(item.Quantity));
+				foreach (var shelf in shelves)
+				{
+					if (shelf.Quantity >= remaining)
+					{
+						shelf.ChangeQuantity(shelf.Quantity - remaining);
+						remaining = 0;
+						break;
+					}
+					else
+					{
+						remaining -= shelf.Quantity;
+						shelf.ChangeQuantity(0);
+					}
+				}
 
-				shelf.ChangeQuantity(shelf.Quantity - item.Quantity);
+				if (remaining > 0)
+					throw new ArgumentOutOfRangeException(nameof(item.Quantity), "Not enough stock to remove");
 			}
 		}
 
