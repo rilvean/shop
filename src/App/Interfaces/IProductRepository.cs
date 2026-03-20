@@ -11,7 +11,7 @@ public interface IProductRepository
 	Task<IReadOnlyList<Product>> GetAll();
 	Task<IReadOnlyList<Product>> GetAllSorted(ProductSortBy sortBy = default, bool descending = default);
 
-	IQueryable<Product> Query();
+	IQueryable<Product> Query(bool tracking = default);
 
 	Task Add(Product product);
 	void Delete(Product product);

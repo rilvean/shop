@@ -31,18 +31,17 @@ public class DocumentItem
 		}
 	}
 
-	public decimal TotalSum => Quantity * PriceAtMoment;
-
-	public Document Document { get; private set; } = null!;
+	public decimal TotalSum { get; private set; }
 
 	private DocumentItem() { }
 
-	internal DocumentItem(Guid documentId, Guid productId,  decimal quantity, decimal priceAtMoment)
+	internal DocumentItem(Guid documentId, Guid productId, decimal quantity, decimal priceAtMoment)
 	{
 		DocumentId = documentId;
 		ProductId = productId;
 		Quantity = quantity;
 		PriceAtMoment = priceAtMoment;
+		TotalSum = Quantity * PriceAtMoment;
 	}
 
 	internal void AddQuantity(decimal quantity)
@@ -50,5 +49,6 @@ public class DocumentItem
 		if (quantity < 1) throw new ArgumentOutOfRangeException(nameof(quantity));
 
 		Quantity += quantity;
+		TotalSum = Quantity * PriceAtMoment;
 	}
 }

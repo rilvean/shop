@@ -12,7 +12,7 @@ public interface IShelfRepository
 	Task<IReadOnlyList<Shelf>> GetAll();
 	Task<IReadOnlyList<Shelf>> GetAllSorted(ShelfSortBy sortBy = default, bool descending = default);
 
-	IQueryable<Shelf> Query();
+	IQueryable<Shelf> Query(bool tracking = default);
 
 	Task Add(Shelf shelf);
 	void Delete(Shelf shelf);

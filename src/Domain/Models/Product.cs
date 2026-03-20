@@ -37,7 +37,7 @@ public class Product : IAuditable
 
 	public Measurement Measurement { get; private set; }
 
-	public decimal Stock => _shelves.Sum(s => s.Quantity);
+	public decimal Stock => _shelves.Sum(x => x.Quantity);
 
 	public IReadOnlyCollection<Shelf> Shelves => _shelves;
 

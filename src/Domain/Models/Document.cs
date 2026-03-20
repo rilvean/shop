@@ -13,7 +13,7 @@ public class Document
 
 	public DocumentType Type { get; private set; }
 
-	public decimal TotalSum => _items.Sum(i => i.TotalSum);
+	public decimal TotalSum { get; private set; }
 
 	public IReadOnlyList<DocumentItem> Items => _items;
 
@@ -32,13 +32,16 @@ public class Document
 		var documentItem = _items.SingleOrDefault(di => di.ProductId == product.Id);
 		if (documentItem is not null)
 		{
+			var oldSum = documentItem.TotalSum;
 			documentItem.AddQuantity(quantity);
+			TotalSum += (documentItem.TotalSum - oldSum);
 			return;
 		}
 
 		var item = new DocumentItem(Id, product.Id, quantity, product.Price);
 
 		_items.Add(item);
+		TotalSum += item.TotalSum;
 	}
 
 	public void RemoveItem(Product product)
@@ -48,11 +51,18 @@ public class Document
 		var documentItem = _items.SingleOrDefault(di => di.ProductId == product.Id);
 
 		if (documentItem is not null)
-			if (!_items.Remove(documentItem)) throw new NotFoundException(product.Name);
+		{
+			if (!_items.Remove(documentItem))
+			{
+				throw new NotFoundException(product.Name);
+			}
+			TotalSum -= documentItem.TotalSum;
+		}
 	}
 
 	public void ClearItems()
 	{
 		_items.Clear();
+		TotalSum = 0;
 	}
 }

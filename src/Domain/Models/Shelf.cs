@@ -22,7 +22,6 @@ public class Shelf
 	}
 
 	public Guid? ProductId { get; private set; }
-	public Product? Product { get; private set; }
 
 	private Shelf() { }
 
