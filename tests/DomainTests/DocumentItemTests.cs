@@ -22,6 +22,7 @@ public class DocumentItemTests
 		item.AddQuantity(3);
 
 		Assert.Equal(5, item.Quantity);
+		Assert.Equal(50, item.TotalSum);
 	}
 
 	[Fact]
@@ -36,18 +37,34 @@ public class DocumentItemTests
 	[Fact]
 	public void Quantity_CannotBeNegative()
 	{
-		var item = new DocumentItem(Guid.NewGuid(), Guid.NewGuid(), 2, 10);
-
 		Assert.Throws<ArgumentOutOfRangeException>(() =>
-			item.AddQuantity(0));
+			new DocumentItem(Guid.NewGuid(), Guid.NewGuid(), -1, 10));
 	}
 
 	[Fact]
 	public void Price_CannotBeNegative()
 	{
+		Assert.Throws<ArgumentOutOfRangeException>(() =>
+			new DocumentItem(Guid.NewGuid(), Guid.NewGuid(), 1, -10));
+	}
+
+	[Fact]
+	public void TotalSum_UpdatesCorrectly_AfterMultipleAdditions()
+	{
 		var item = new DocumentItem(Guid.NewGuid(), Guid.NewGuid(), 2, 10);
 
-		Assert.Throws<ArgumentOutOfRangeException>(() =>
-			item.AddQuantity(0));
+		item.AddQuantity(3);
+		Assert.Equal(50, item.TotalSum);
+
+		item.AddQuantity(5);
+		Assert.Equal(100, item.TotalSum);
+	}
+
+	[Fact]
+	public void TotalSum_IsCorrect_OnCreation()
+	{
+		var item = new DocumentItem(Guid.NewGuid(), Guid.NewGuid(), 7, 12.5m);
+
+		Assert.Equal(87.5m, item.TotalSum);
 	}
 }
