@@ -11,12 +11,13 @@ public class ProductServiceTests
 {
 	private readonly Mock<IUnitOfWork> _uow = new();
 	private readonly Mock<IProductRepository> _repo = new();
+	private readonly Mock<IShelfRepository> _shelfRepo = new();
 
 	public ProductServiceTests()
 	{
 		_uow.SetupGet(x => x.ProductRepository).Returns(_repo.Object);
-		_uow.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
-			.ReturnsAsync(1);
+		_uow.SetupGet(x => x.ShelfRepository).Returns(_shelfRepo.Object);
+		_uow.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 	}
 
 	[Fact]
@@ -24,7 +25,7 @@ public class ProductServiceTests
 	{
 		var service = new ProductService(_uow.Object);
 
-		var product = await service.Create(UserRole.Admin, "p", 10, Measurement.kg);
+		var product = await service.Create(UserRole.Admin, "p", 10, Measurement.kg, "1T-01-11");
 
 		Assert.Equal("p", product.Name);
 	}
@@ -35,7 +36,7 @@ public class ProductServiceTests
 		var service = new ProductService(_uow.Object);
 
 		await Assert.ThrowsAsync<ArgumentNullException>(() =>
-			service.Create(UserRole.Admin, "", 10, Measurement.kg));
+			service.Create(UserRole.Admin, "", 10, Measurement.kg, "1T-01-11"));
 	}
 
 	[Fact]
@@ -44,7 +45,7 @@ public class ProductServiceTests
 		var service = new ProductService(_uow.Object);
 
 		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
-			service.Create(UserRole.Admin, "p", -1, Measurement.kg));
+			service.Create(UserRole.Admin, "p", -1, Measurement.kg, "1T-01-11"));
 	}
 
 	[Fact]
@@ -53,7 +54,7 @@ public class ProductServiceTests
 		var service = new ProductService(_uow.Object);
 
 		await Assert.ThrowsAsync<AccessDeniedException>(() =>
-			service.Create(UserRole.Seller, "p", 10, Measurement.kg));
+			service.Create(UserRole.Seller, "p", 10, Measurement.kg, "1T-01-11"));
 	}
 
 	[Fact]
