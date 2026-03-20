@@ -193,7 +193,8 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Models.Product", null)
                         .WithMany("Shelves")
-                        .HasForeignKey("ProductId");
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Domain.Models.Product", b =>

@@ -2,12 +2,13 @@
 using App.Interfaces;
 using Domain.Enums;
 using Domain.Models;
+using Domain.ValueObjects;
 
 namespace App.Services;
 
 public class ProductService(IUnitOfWork unitOfWork)
 {
-	public async Task<Product> Create(UserRole role, string name, decimal price, Measurement measurement)
+	public async Task<Product> Create(UserRole role, string name, decimal price, Measurement measurement, string address)
 	{
 		AuthorizationService.RequireRole(role, UserRole.Admin);
 
@@ -15,6 +16,7 @@ public class ProductService(IUnitOfWork unitOfWork)
 		if (price < 0) throw new ArgumentOutOfRangeException(nameof(price));
 
 		var product = new Product(name, price, measurement);
+		var shelf = new Shelf(Address.From(address), product.Id);
 
 		await unitOfWork.ProductRepository.Add(product);
 		await unitOfWork.SaveChangesAsync();

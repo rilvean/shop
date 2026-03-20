@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260320072315_Initial")]
+    [Migration("20260320220221_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -196,7 +196,8 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Models.Product", null)
                         .WithMany("Shelves")
-                        .HasForeignKey("ProductId");
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Domain.Models.Product", b =>

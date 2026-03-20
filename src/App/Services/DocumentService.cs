@@ -35,7 +35,41 @@ public class DocumentService(IUnitOfWork unitOfWork)
 		var document = await GetDocument(documentId);
 		var product = await GetProduct(productId);
 
+		var shelves = unitOfWork.ShelfRepository.Query(true)
+		.Where(x => x.ProductId == productId)
+		.ToList();
+
+		if (!shelves.Any()) throw new NotFoundException(nameof(Shelf));
+
 		document.AddItem(product, quantity);
+
+		if (document.Type == DocumentType.Delivery)
+		{
+			var shelf = shelves.First();
+			shelf.ChangeQuantity(shelf.Quantity + quantity);
+		}
+		else if (document.Type == DocumentType.Sale)
+		{
+			var remaining = quantity;
+
+			foreach (var shelf in shelves)
+			{
+				if (shelf.Quantity >= remaining)
+				{
+					shelf.ChangeQuantity(shelf.Quantity - remaining);
+					remaining = 0;
+					break;
+				}
+				else
+				{
+					remaining -= shelf.Quantity;
+					shelf.ChangeQuantity(0);
+				}
+			}
+
+			if (remaining > 0)
+				throw new ArgumentOutOfRangeException(nameof(quantity));
+		}
 
 		await unitOfWork.SaveChangesAsync();
 	}
@@ -47,6 +81,30 @@ public class DocumentService(IUnitOfWork unitOfWork)
 		var document = await GetDocument(documentId);
 		var product = await GetProduct(productId);
 
+		var item = document.Items.FirstOrDefault(x => x.ProductId == productId);
+		if (item is null) throw new NotFoundException(nameof(item));
+
+		var shelves = unitOfWork.ShelfRepository.Query(true)
+			.Where(x => x.ProductId == productId)
+			.ToList();
+
+		if (!shelves.Any()) throw new NotFoundException(nameof(Shelf));
+
+		if (document.Type == DocumentType.Sale)
+		{
+			var shelf = shelves.First();
+			shelf.ChangeQuantity(shelf.Quantity + item.Quantity);
+		}
+		else if (document.Type == DocumentType.Delivery)
+		{
+			var shelf = shelves.First();
+
+			if (shelf.Quantity < item.Quantity)
+				throw new ArgumentOutOfRangeException(nameof(item.Quantity));
+
+			shelf.ChangeQuantity(shelf.Quantity - item.Quantity);
+		}
+
 		document.RemoveItem(product);
 
 		await unitOfWork.SaveChangesAsync();
@@ -57,6 +115,29 @@ public class DocumentService(IUnitOfWork unitOfWork)
 		AuthorizationService.RequireRole(role, UserRole.Admin, UserRole.Seller, UserRole.Storekeeper);
 
 		var document = await GetDocument(documentId);
+
+		foreach (var item in document.Items.ToList())
+		{
+			var shelves = unitOfWork.ShelfRepository.Query(true)
+				.Where(x => x.ProductId == item.ProductId)
+				.ToList();
+
+			if (!shelves.Any()) throw new NotFoundException(nameof(Shelf));
+
+			var shelf = shelves.First();
+
+			if (document.Type == DocumentType.Sale)
+			{
+				shelf.ChangeQuantity(shelf.Quantity + item.Quantity);
+			}
+			else if (document.Type == DocumentType.Delivery)
+			{
+				if (shelf.Quantity < item.Quantity)
+					throw new ArgumentOutOfRangeException(nameof(item.Quantity));
+
+				shelf.ChangeQuantity(shelf.Quantity - item.Quantity);
+			}
+		}
 
 		document.ClearItems();
 

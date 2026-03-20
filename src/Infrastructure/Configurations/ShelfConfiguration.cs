@@ -26,6 +26,7 @@ class ShelfConfiguration : IEntityTypeConfiguration<Shelf>
 
 		builder.HasOne<Product>()
 			.WithMany(p => p.Shelves)
-			.HasForeignKey(s => s.ProductId);
+			.HasForeignKey(s => s.ProductId)
+			.OnDelete(DeleteBehavior.SetNull);
 	}
 }
