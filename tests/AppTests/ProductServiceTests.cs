@@ -2,7 +2,9 @@
 using App.Interfaces;
 using App.Services;
 using Domain.Enums;
+using Domain.Exceptions;
 using Domain.Models;
+using Domain.ValueObjects;
 using Moq;
 
 namespace AppTests;
@@ -80,6 +82,24 @@ public class ProductServiceTests
 
 		await Assert.ThrowsAsync<NotFoundException>(() =>
 			service.Delete(UserRole.Admin, Guid.NewGuid()));
+	}
+
+	[Fact]
+	public async Task Delete_ProductWithQuantityGreaterThanZero_Throws()
+	{
+		var product = new Product("test", 10, Measurement.pcs);
+		var shelf = new Shelf(Address.From("7E-27-01"), product.Id, 5);
+
+		_repo.Setup(x => x.GetById(It.IsAny<Guid>()))
+			.ReturnsAsync(product);
+
+		var shelves = new List<Shelf> { shelf }.AsQueryable();
+		_uow.Setup(x => x.ShelfRepository.Query(true)).Returns(shelves);
+
+		var service = new ProductService(_uow.Object);
+
+		await Assert.ThrowsAsync<DomainRuleException>(() =>
+			service.Delete(UserRole.Admin, product.Id));
 	}
 
 	[Fact]

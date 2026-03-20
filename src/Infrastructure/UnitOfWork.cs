@@ -22,7 +22,7 @@ public class UnitOfWork(AppDbContext db) : IUnitOfWork
 		return await _db.SaveChangesAsync(cancellationToken);
 	}
 
-	public async Task ExecuteInTransactionAsync(Func<Task> action)
+	public async Task ExecuteTransaction(Func<Task> action)
 	{
 		await using var transaction = await _db.Database.BeginTransactionAsync();
 		await action();

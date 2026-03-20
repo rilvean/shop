@@ -1,6 +1,6 @@
-﻿using App.Exceptions;
-using App.Interfaces;
+﻿using App.Interfaces;
 using Domain.Enums;
+using Domain.Exceptions;
 using Domain.Models;
 using Domain.ValueObjects;
 
@@ -29,6 +29,12 @@ public class ProductService(IUnitOfWork unitOfWork)
 		AuthorizationService.RequireRole(role, UserRole.Admin);
 
 		var product = await GetProduct(productId);
+
+		var totalQuantity = unitOfWork.ShelfRepository.Query(true)
+			.Where(x => x.ProductId == productId)
+			.Sum(x => x.Quantity);
+
+		if (totalQuantity > 0) throw new DomainRuleException("Cannot remove product with quantuti greater than zero.");
 
 		unitOfWork.ProductRepository.Delete(product);
 		await unitOfWork.SaveChangesAsync();

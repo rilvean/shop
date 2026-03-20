@@ -2,6 +2,7 @@
 using App.Interfaces;
 using App.Services;
 using Domain.Enums;
+using Domain.Exceptions;
 using Domain.Models;
 using Domain.ValueObjects;
 using Moq;

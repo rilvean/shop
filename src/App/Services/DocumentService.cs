@@ -1,6 +1,6 @@
-﻿using App.Exceptions;
-using App.Interfaces;
+﻿using App.Interfaces;
 using Domain.Enums;
+using Domain.Exceptions;
 using Domain.Models;
 
 namespace App.Services;

@@ -8,4 +8,5 @@ public interface IUnitOfWork
 	IShelfRepository ShelfRepository { get; }
 
 	Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+	Task ExecuteTransaction(Func<Task> action);
 }
