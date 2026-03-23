@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	public DbSet<Product> Products => Set<Product>();
 	public DbSet<Document> Documents => Set<Document>();
 	public DbSet<Shelf> Shelves => Set<Shelf>();
+	public DbSet<DocumentItem> DocumentItems => Set<DocumentItem>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{

@@ -12,6 +12,7 @@ public class DocumentService(IUnitOfWork unitOfWork)
 		AuthorizationService.RequireRole(role, UserRole.Admin, UserRole.Seller, UserRole.Storekeeper);
 
 		var document = new Document(type);
+
 		await unitOfWork.DocumentRepository.Add(document);
 		await unitOfWork.SaveChangesAsync();
 
@@ -36,10 +37,12 @@ public class DocumentService(IUnitOfWork unitOfWork)
 		var product = await GetProduct(productId);
 
 		var shelves = unitOfWork.ShelfRepository.Query(true)
-		.Where(x => x.ProductId == productId)
-		.ToList();
+			.Where(x => x.ProductId == productId)
+			.ToList();
 
 		if (!shelves.Any()) throw new NotFoundException(nameof(Shelf));
+
+		var documentItem = new DocumentItem(documentId, productId, quantity, product.Price);
 
 		document.AddItem(product, quantity);
 

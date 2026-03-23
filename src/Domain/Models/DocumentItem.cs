@@ -35,7 +35,7 @@ public class DocumentItem
 
 	private DocumentItem() { }
 
-	internal DocumentItem(Guid documentId, Guid productId, decimal quantity, decimal priceAtMoment)
+	public DocumentItem(Guid documentId, Guid productId, decimal quantity, decimal priceAtMoment)
 	{
 		DocumentId = documentId;
 		ProductId = productId;
@@ -44,7 +44,7 @@ public class DocumentItem
 		TotalSum = Quantity * PriceAtMoment;
 	}
 
-	internal void AddQuantity(decimal quantity)
+	public void AddQuantity(decimal quantity)
 	{
 		if (quantity < 1) throw new ArgumentOutOfRangeException(nameof(quantity));
 

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260323181211_Initial")]
+    [Migration("20260323224550_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -47,6 +47,39 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Documents");
+                });
+
+            modelBuilder.Entity("Domain.Models.DocumentItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("PriceAtMoment")
+                        .HasPrecision(11, 2)
+                        .HasColumnType("decimal(11,2)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(7, 3)
+                        .HasColumnType("decimal(7,3)");
+
+                    b.Property<decimal>("TotalSum")
+                        .HasPrecision(11, 2)
+                        .HasColumnType("decimal(11,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("DocumentItems");
                 });
 
             modelBuilder.Entity("Domain.Models.Product", b =>
@@ -145,51 +178,19 @@ namespace Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("Domain.Models.Document", b =>
+            modelBuilder.Entity("Domain.Models.DocumentItem", b =>
                 {
-                    b.OwnsMany("Domain.Models.DocumentItem", "Items", b1 =>
-                        {
-                            b1.Property<Guid>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("uniqueidentifier");
+                    b.HasOne("Domain.Models.Document", null)
+                        .WithMany("Items")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                            b1.Property<Guid>("DocumentId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<decimal>("PriceAtMoment")
-                                .HasPrecision(11, 2)
-                                .HasColumnType("decimal(11,2)");
-
-                            b1.Property<Guid>("ProductId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<decimal>("Quantity")
-                                .HasPrecision(7, 3)
-                                .HasColumnType("decimal(7,3)");
-
-                            b1.Property<decimal>("TotalSum")
-                                .HasPrecision(11, 2)
-                                .HasColumnType("decimal(11,2)");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("DocumentId");
-
-                            b1.HasIndex("ProductId");
-
-                            b1.ToTable("DocumentItems", (string)null);
-
-                            b1.WithOwner()
-                                .HasForeignKey("DocumentId");
-
-                            b1.HasOne("Domain.Models.Product", null)
-                                .WithMany()
-                                .HasForeignKey("ProductId")
-                                .OnDelete(DeleteBehavior.Cascade)
-                                .IsRequired();
-                        });
-
-                    b.Navigation("Items");
+                    b.HasOne("Domain.Models.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Models.Shelf", b =>
@@ -198,6 +199,11 @@ namespace Infrastructure.Migrations
                         .WithMany("Shelves")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Domain.Models.Document", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Domain.Models.Product", b =>

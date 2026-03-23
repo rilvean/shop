@@ -1,11 +1,12 @@
 ﻿using Domain.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Configurations;
 
-class DocumentItemConfiguration
+class DocumentItemConfiguration : IEntityTypeConfiguration<DocumentItem>
 {
-	public static void Configure(OwnedNavigationBuilder<Document, DocumentItem> builder)
+	public void Configure(EntityTypeBuilder<DocumentItem> builder)
 	{
 		builder.HasKey(x => x.Id);
 
@@ -24,5 +25,10 @@ class DocumentItemConfiguration
 		builder.HasOne<Product>()
 			.WithMany()
 			.HasForeignKey(x => x.ProductId);
+
+		builder.HasOne<Document>()
+			.WithMany(d => d.Items)
+			.HasForeignKey(i => i.DocumentId)
+			.OnDelete(DeleteBehavior.Cascade);
 	}
 }

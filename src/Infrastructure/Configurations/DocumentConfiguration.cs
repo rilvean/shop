@@ -23,15 +23,6 @@ class DocumentConfiguration : IEntityTypeConfiguration<Document>
 			.HasPrecision(11, 2)
 			.IsRequired();
 
-		builder.OwnsMany(d => d.Items, b =>
-		{
-			b.ToTable("DocumentItems");
-
-			b.WithOwner().HasForeignKey(x => x.DocumentId);
-
-			DocumentItemConfiguration.Configure(b);
-		});
-
 		builder.Navigation(x => x.Items)
 			.AutoInclude()
 			.HasField("_items")
