@@ -19,6 +19,7 @@ public class ProductService(IUnitOfWork unitOfWork)
 		var shelf = new Shelf(Address.From(address), product.Id);
 
 		await unitOfWork.ProductRepository.Add(product);
+		await unitOfWork.ShelfRepository.Add(shelf);
 		await unitOfWork.SaveChangesAsync();
 
 		return product;
